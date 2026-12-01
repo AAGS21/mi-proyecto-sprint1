@@ -4,6 +4,7 @@ import { api } from './app.js';
 const $ = (s) => document.querySelector(s);
 let currentUser = null;
 let toastTimer = null;
+let ticketsCache = [];
 
 // Feedback visual claro mediante notificación flotante (Toast)
 function msg(text, type = 'info') {
@@ -150,33 +151,63 @@ $('#btn-tickets').addEventListener('click', () => {
   msg('Lista de tickets actualizada', 'info');
 });
 
+function renderTickets() {
+  const statusFilter = $('#ticket-status-filter').value;
+
+  const filteredTickets = statusFilter === 'todos'
+    ? ticketsCache
+    : ticketsCache.filter(
+        (ticket) => ticket.status === statusFilter
+      );
+
+  if (ticketsCache.length === 0) {
+    $('#tickets-list').innerHTML = `
+      <li style="color:var(--muted); text-align:center; padding:1rem;">
+        No hay tickets registrados todavía.
+      </li>`;
+    return;
+  }
+
+  if (filteredTickets.length === 0) {
+    $('#tickets-list').innerHTML = `
+      <li style="color:var(--muted); text-align:center; padding:1rem;">
+        No hay tickets con este estado.
+      </li>`;
+    return;
+  }
+
+  $('#tickets-list').innerHTML = filteredTickets.map((t) => `
+    <li class="item-row">
+      <div>
+        <span class="badge badge-${t.priority}">${t.priority}</span>
+        <span class="badge badge-${t.status}">${t.status}</span>
+        <strong>#${t.id} ${t.title}</strong>
+        <div style="color:var(--muted); font-size:0.88rem; margin-top:0.25rem;">
+          ${t.description || 'Sin descripción'} ·
+          <small>Autor ID: ${t.user_id}</small>
+        </div>
+      </div>
+      <div class="item-actions">
+        ${t.status !== 'resuelto'
+          ? `<button class="btn-success btn-sm" data-resolve="${t.id}">✓ Resolver</button>`
+          : ''}
+        <button class="btn-danger btn-sm" data-delete="${t.id}">🗑 Eliminar</button>
+      </div>
+    </li>
+  `).join('');
+}
+
+$('#ticket-status-filter').addEventListener('change', renderTickets);
+
 async function loadTickets() {
   try {
-    const tickets = await api.get('/api/tickets');
-    if (tickets.length === 0) {
-      $('#tickets-list').innerHTML = `<li style="color:var(--muted); text-align:center; padding:1rem;">No hay tickets registrados todavía.</li>`;
-      return;
-    }
-    $('#tickets-list').innerHTML = tickets.map((t) => `
-      <li class="item-row">
-        <div>
-          <span class="badge badge-${t.priority}">${t.priority}</span>
-          <span class="badge badge-${t.status}">${t.status}</span>
-          <strong>#${t.id} ${t.title}</strong>
-          <div style="color:var(--muted); font-size:0.88rem; margin-top:0.25rem;">
-            ${t.description || 'Sin descripción'} · <small>Autor ID: ${t.user_id}</small>
-          </div>
-        </div>
-        <div class="item-actions">
-          ${t.status !== 'resuelto' ? `<button class="btn-success btn-sm" data-resolve="${t.id}">✓ Resolver</button>` : ''}
-          <button class="btn-danger btn-sm" data-delete="${t.id}">🗑 Eliminar</button>
-        </div>
-      </li>
-    `).join('');
+    ticketsCache = await api.get('/api/tickets');
+    renderTickets();
   } catch (err) {
     msg(`❌ ${err.message}`, 'error');
   }
 }
+
 
 $('#tickets-list').addEventListener('click', async (e) => {
   const resolveId = e.target.dataset.resolve;
