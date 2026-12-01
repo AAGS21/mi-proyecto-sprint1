@@ -230,10 +230,22 @@
         </div>
 
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
             <h2 style="margin:0;">Listado de Tickets</h2>
-            <button id="btn-tickets" class="btn-secondary btn-sm">🔄 Actualizar</button>
+
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <label for="ticket-status-filter">Filtrar por estado:</label>
+
+              <select id="ticket-status-filter" aria-label="Filtrar tickets por estado">
+                <option value="todos">Todos</option>
+                <option value="abierto">Abiertos</option>
+                <option value="resuelto">Resueltos</option>
+              </select>
+
+              <button id="btn-tickets" class="btn-secondary btn-sm">🔄 Actualizar</button>
+            </div>
           </div>
+
           <ul id="tickets-list"></ul>
         </div>
       </div>
