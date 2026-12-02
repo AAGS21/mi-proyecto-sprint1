@@ -1,16 +1,18 @@
 // src/data/ticketRepo.js
 // Capa DATA — Acceso a datos de Tickets con SQLite (sin reglas de negocio).
 import sqlite3 from 'sqlite3';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { resolveDatabasePath, ensureDatabaseDirectory } from './storagePaths.js';
 
 let db;
 
 export const init = () =>
   new Promise((resolve, reject) => {
-    const dbPath = process.env.DB_PATH || path.join(__dirname, '..', '..', 'data.sqlite');
+    const dbPath = resolveDatabasePath();
+    try {
+      ensureDatabaseDirectory(dbPath);
+    } catch (err) {
+      return reject(err);
+    }
     db = new sqlite3.Database(dbPath, (err) => {
       if (err) return reject(err);
       db.run(`
