@@ -2,8 +2,6 @@ import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import * as logic from '../src/logic/userLogic.js';
 import * as repo from '../src/data/userRepo.js';
 
-process.env.DB_PATH = ':memory:';
-
 beforeEach(async () => {
   await repo.init();
   await repo._reset();
