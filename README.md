@@ -72,15 +72,38 @@ cp .env.example .env
 
 # 4. Arrancar en modo desarrollo
 npm run dev
+```
 
 ## Notas sobre el despliegue
 
 - Desplegado en **Render (free tier)**.
 - El servicio se suspende tras ~15 min de inactividad; la primera petición
   puede tardar 30-50s en responder.
-- `DB_PATH` apunta a `/tmp/data.sqlite` porque el disco del plan gratuito es
-  efímero: los datos persisten entre reinicios del mismo contenedor, pero se
-  reinician tras cada redeploy.
+- El almacenamiento del servicio gratuito es efímero: los datos locales pueden perderse al suspender, reiniciar o volver a desplegar el servicio. Usar SQLite no garantiza por sí solo persistencia en ese entorno.
 - El administrador inicial se crea al arrancar usando `ADMIN_EMAIL` y
   `ADMIN_PASSWORD`. Las credenciales de prueba se envían con la entrega, no
   se publican en el repositorio.
+
+## Almacenamiento SQLite
+
+En local, sin configurar rutas, usuarios y tickets comparten `data.sqlite` en la raíz del proyecto. Las sesiones se guardan en `sessions.sqlite` en ese mismo directorio. La aplicación crea los directorios que falten antes de abrir las bases.
+
+`DB_PATH` permite indicar otro archivo. Se consulta al inicializar los repositorios, después de cargar las variables de entorno. `SESSION_DB_DIR` permite elegir otro directorio de sesiones; si se deja vacío, utiliza el directorio del archivo principal.
+
+En un proveedor que permita montar un volumen persistente, un ejemplo sería:
+
+```text
+DB_PATH=/var/data/data.sqlite
+SESSION_DB_DIR=/var/data
+```
+
+El volumen debe estar montado realmente en `/var/data`. Estas variables solo indican dónde escribir: no convierten un directorio efímero en persistente. El plan gratuito de Render no admite discos persistentes para el servicio web. Es necesario configurar un volumen compatible o elegir almacenamiento externo; este cambio no configura Render, no cambia el plan y no acredita que el despliegue conserve datos.
+
+Para ejecutar los tests sin utilizar la base local, fija `DB_PATH=:memory:` antes de arrancar Vitest. En PowerShell:
+
+```powershell
+$env:DB_PATH = ':memory:'
+npm test
+```
+
+La prueba de persistencia crea su propio directorio temporal, guarda un usuario y un ticket, cierra las conexiones y comprueba que ambos registros siguen disponibles al reabrir el archivo. Después cierra y elimina únicamente ese directorio.

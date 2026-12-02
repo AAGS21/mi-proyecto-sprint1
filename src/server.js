@@ -6,6 +6,8 @@ import passport from 'passport';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { mkdirSync } from 'fs';
+import { resolveSessionDirectory } from './data/storagePaths.js';
 import { setupPassport } from './logic/passport.js';
 import * as repo from './data/userRepo.js';
 import * as ticketRepo from './data/ticketRepo.js';
@@ -29,8 +31,11 @@ app.use((req, _res, next) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+const sessionDbDirectory = resolveSessionDirectory();
+mkdirSync(sessionDbDirectory, { recursive: true });
+
 app.use(session({
-  store: new SQLiteStore({ db: 'sessions.sqlite', dir: '.' }),
+  store: new SQLiteStore({ db: 'sessions.sqlite', dir: sessionDbDirectory }),
   secret: process.env.SESSION_SECRET || 'dev-secret',
   resave: false,
   saveUninitialized: false,
