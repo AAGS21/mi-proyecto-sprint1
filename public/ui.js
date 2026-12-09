@@ -1,5 +1,6 @@
 // Capa de presentación (manipulación del DOM y feedback visual).
 import { api } from './app.js';
+import { renderResolveButton } from './ticketPresentation.js';
 
 const $ = (s) => document.querySelector(s);
 let currentUser = null;
@@ -168,7 +169,7 @@ async function loadTickets() {
           </div>
         </div>
         <div class="item-actions">
-          ${t.status !== 'resuelto' ? `<button class="btn-success btn-sm" data-resolve="${t.id}">✓ Resolver</button>` : ''}
+          ${renderResolveButton(currentUser, t)}
           <button class="btn-danger btn-sm" data-delete="${t.id}">🗑 Eliminar</button>
         </div>
       </li>

@@ -3,8 +3,6 @@ import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import * as ticketLogic from '../src/logic/ticketLogic.js';
 import * as ticketRepo from '../src/data/ticketRepo.js';
 
-process.env.DB_PATH = ':memory:';
-
 const normalUser = { id: 10, role: 'user' };
 const otherUser = { id: 20, role: 'user' };
 const adminUser = { id: 1, role: 'admin' };
