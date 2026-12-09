@@ -140,3 +140,11 @@ SESSION_DB_DIR=/var/data
 El volumen debe estar montado realmente en `/var/data`. Estas variables solo indican dónde escribir: no convierten un directorio efímero en persistente. El plan gratuito de Render no admite discos persistentes para el servicio web. Es necesario configurar un volumen compatible o elegir almacenamiento externo; este cambio no configura Render, no cambia el plan y no acredita que el despliegue conserve datos.
 
 La prueba de persistencia (`tests/storagePersistence.test.js`) crea su propio directorio temporal, guarda un usuario y un ticket, cierra las conexiones y comprueba que ambos registros siguen disponibles al reabrir el archivo. Después cierra y elimina únicamente ese directorio.
+
+---
+
+## Documentación adicional (`docs/`)
+
+- [Requisitos Funcionales (RF)](docs/requisitos-funcionales.md): listado completo de requisitos (Sprints 1 y 2) y trazabilidad con endpoints, lógica y tests.
+- [Decisiones de Diseño y Arquitectura](docs/decisiones-diseno.md): ADRs sobre separación de capas, seguridad, almacenamiento SQLite, aislamiento de pruebas y CI.
+
