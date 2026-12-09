@@ -40,16 +40,31 @@ document.querySelectorAll('[data-app-tab]').forEach((btn) => {
 
 // --- AUTENTICACIÓN Y USUARIOS (SPRINT 1) ---
 
+function openResendBox(email = '') {
+  const box = $('#resend-box');
+  if (!box) return;
+  box.open = true;
+  if (email) {
+    const input = $('#form-resend input[name="email"]');
+    if (input) input.value = email;
+  }
+}
+
 $('#form-register').addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(e.target));
   try {
     await api.post('/api/auth/register', data);
     e.target.reset();
-    msg('✅ Registrado correctamente. Revisa tu correo (o la consola del servidor) para confirmar.', 'success');
+    msg('✅ Registrado correctamente. Revisa tu correo (y spam) para confirmar o solicita un reenvío abajo.', 'success');
     document.querySelector('[data-auth-tab="login"]').click();
+    openResendBox(data.email);
   } catch (err) {
     msg(`❌ ${err.message}`, 'error');
+    if (err.message.includes('Ya existe un usuario') || err.message.includes('correo')) {
+      document.querySelector('[data-auth-tab="login"]').click();
+      openResendBox(data.email);
+    }
   }
 });
 
@@ -61,6 +76,20 @@ $('#form-login').addEventListener('submit', async (e) => {
     e.target.reset();
     msg(`👋 Bienvenido, ${u.email}`, 'success');
     await refreshSession();
+  } catch (err) {
+    msg(`❌ ${err.message}`, 'error');
+    if (err.message.toLowerCase().includes('pendiente de confirmación')) {
+      openResendBox(data.email);
+    }
+  }
+});
+
+$('#form-resend').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  try {
+    await api.resendConfirmation(data.email);
+    msg('📧 Correo de confirmación reenviado. Revisa tu bandeja de entrada y la carpeta de spam.', 'success');
   } catch (err) {
     msg(`❌ ${err.message}`, 'error');
   }

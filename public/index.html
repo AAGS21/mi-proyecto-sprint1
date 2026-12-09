@@ -120,6 +120,22 @@
     .btn-success:hover { background: #15803d; }
     .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.82rem; }
     .divider { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 0.75rem 0; }
+    .resend-box {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .resend-box summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .resend-box p {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin: 0.5rem 0 0.25rem;
+    }
 
     /* Listas de elementos */
     ul { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.65rem; }
@@ -192,6 +208,14 @@
         <a href="/api/auth/google" style="text-decoration:none; display:block;">
           <button type="button" class="btn-secondary" style="width:100%;">🌐 Entrar con Google (OAuth 2.0)</button>
         </a>
+        <details id="resend-box" class="resend-box">
+          <summary>¿No recibiste el correo de confirmación?</summary>
+          <p>Introduce tu correo registrado para solicitar un nuevo enlace de confirmación.</p>
+          <form id="form-resend">
+            <input name="email" type="email" placeholder="Correo electrónico registrado" required />
+            <button type="submit" class="btn-secondary">Reenviar correo de confirmación</button>
+          </form>
+        </details>
       </div>
 
       <!-- Tab Registro -->
