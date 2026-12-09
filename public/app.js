@@ -15,6 +15,7 @@ export const api = {
     body: JSON.stringify(body),
   }).then(handle),
   del: (url) => fetch(url, { method: 'DELETE', credentials: 'include' }).then(handle),
+  resendConfirmation: (email) => api.post('/api/auth/resend-confirmation', { email }),
 };
 
 async function handle(res) {

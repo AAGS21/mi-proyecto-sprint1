@@ -66,8 +66,19 @@ describe('emailService', () => {
     expect(createTransportMock).not.toHaveBeenCalled();
   });
 
+  it('lanza error en Render si SMTP_HOST falta o sigue en changeme aunque NODE_ENV no sea production', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('RENDER', 'true');
+    vi.stubEnv('SMTP_HOST', 'changeme');
+
+    await expect(sendConfirmationEmail('dest@example.invalid', 'tok-render'))
+      .rejects.toThrow('SMTP');
+    expect(createTransportMock).not.toHaveBeenCalled();
+  });
+
   it('usa fallback de consola en desarrollo cuando falta SMTP_HOST', async () => {
     vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('RENDER', '');
     vi.stubEnv('SMTP_HOST', '');
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
