@@ -34,6 +34,16 @@ export const confirmAccount = async (token) => {
   return true;
 };
 
+export const prepareConfirmationResend = async (email) => {
+  if (!email || !email.trim()) throw new Error('El email es obligatorio');
+  const user = await repo.findByEmail(email.trim());
+  if (!user || user.deleted) throw new Error('Usuario no encontrado');
+  if (user.confirmed) throw new Error('La cuenta ya está confirmada');
+  const confirmToken = crypto.randomBytes(32).toString('hex');
+  await repo.update(user.id, { confirm_token: confirmToken });
+  return { user, confirmToken };
+};
+
 export const listUsers = async () => repo.findAll();
 
 export const isUserActive = async (id) => {

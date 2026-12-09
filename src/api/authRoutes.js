@@ -9,8 +9,28 @@ const router = Router();
 router.post('/register', async (req, res) => {
   try {
     const { user, confirmToken } = await logic.registerUser(req.body);
-    await sendConfirmationEmail(user.email, confirmToken);
+    try {
+      await sendConfirmationEmail(user.email, confirmToken);
+    } catch (mailErr) {
+      console.error('Error enviando correo de confirmación:', mailErr.message);
+      return res.status(500).json({ error: 'No se pudo enviar el correo de confirmación' });
+    }
     res.status(201).json({ id: user.id, email: user.email });
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
+});
+
+router.post('/resend-confirmation', async (req, res) => {
+  try {
+    const { user, confirmToken } = await logic.prepareConfirmationResend(req.body?.email);
+    try {
+      await sendConfirmationEmail(user.email, confirmToken);
+    } catch (mailErr) {
+      console.error('Error reenviando correo de confirmación:', mailErr.message);
+      return res.status(500).json({ error: 'No se pudo enviar el correo de confirmación' });
+    }
+    res.json({ ok: true });
   } catch (e) {
     res.status(400).json({ error: e.message });
   }
