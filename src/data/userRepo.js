@@ -1,16 +1,18 @@
 // Capa DATA — Acceso a datos con SQLite (persistencia real).
 import sqlite3 from 'sqlite3';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', '..', 'data.sqlite');
+import { resolveDatabasePath, ensureDatabaseDirectory } from './storagePaths.js';
 
 let db;
 
 export const init = () =>
   new Promise((resolve, reject) => {
-    db = new sqlite3.Database(DB_PATH, (err) => {
+    const dbPath = resolveDatabasePath();
+    try {
+      ensureDatabaseDirectory(dbPath);
+    } catch (err) {
+      return reject(err);
+    }
+    db = new sqlite3.Database(dbPath, (err) => {
       if (err) return reject(err);
       db.run(`
         CREATE TABLE IF NOT EXISTS users (
