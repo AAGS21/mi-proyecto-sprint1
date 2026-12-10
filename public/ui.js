@@ -1,6 +1,6 @@
 // Capa de presentación (manipulación del DOM y feedback visual).
 import { api } from './app.js';
-import { renderResolveButton } from './ticketPresentation.js';
+import { renderTicketItem, renderUserItem } from './ticketPresentation.js';
 
 const $ = (s) => document.querySelector(s);
 let currentUser = null;
@@ -123,21 +123,7 @@ $('#btn-users').addEventListener('click', loadUsers);
 async function loadUsers() {
   try {
     const users = await api.get('/api/users');
-    $('#users-list').innerHTML = users.map((u) => `
-      <li class="item-row">
-        <div>
-          <strong>#${u.id} — ${u.email}</strong> (${u.name})
-          <span class="badge badge-${u.role}">${u.role}</span>
-          <span class="badge ${u.confirmed ? 'badge-abierto' : 'badge-media'}">
-            ${u.confirmed ? 'Confirmado' : 'Pendiente'}
-          </span>
-        </div>
-        <div class="item-actions">
-          <button class="btn-secondary btn-sm" data-check-active="${u.id}">¿Está activo?</button>
-          <button class="btn-danger btn-sm" data-delete-user="${u.id}">Eliminar</button>
-        </div>
-      </li>
-    `).join('');
+    $('#users-list').innerHTML = users.map(renderUserItem).join('');
   } catch (err) {
     msg(`❌ ${err.message}`, 'error');
   }
@@ -187,22 +173,7 @@ async function loadTickets() {
       $('#tickets-list').innerHTML = `<li style="color:var(--muted); text-align:center; padding:1rem;">No hay tickets registrados todavía.</li>`;
       return;
     }
-    $('#tickets-list').innerHTML = tickets.map((t) => `
-      <li class="item-row">
-        <div>
-          <span class="badge badge-${t.priority}">${t.priority}</span>
-          <span class="badge badge-${t.status}">${t.status}</span>
-          <strong>#${t.id} ${t.title}</strong>
-          <div style="color:var(--muted); font-size:0.88rem; margin-top:0.25rem;">
-            ${t.description || 'Sin descripción'} · <small>Autor ID: ${t.user_id}</small>
-          </div>
-        </div>
-        <div class="item-actions">
-          ${renderResolveButton(currentUser, t)}
-          <button class="btn-danger btn-sm" data-delete="${t.id}">🗑 Eliminar</button>
-        </div>
-      </li>
-    `).join('');
+    $('#tickets-list').innerHTML = tickets.map((t) => renderTicketItem(currentUser, t)).join('');
   } catch (err) {
     msg(`❌ ${err.message}`, 'error');
   }
